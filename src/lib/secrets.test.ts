@@ -18,7 +18,13 @@ describe('isAgeRecipient', () => {
 
   it('refuses a cut-off or padded post-quantum recipient, an identity and junk', async () => {
     const recipient = await identityToRecipient(await generateHybridIdentity());
-    for (const bad of [recipient.slice(0, -1), `${recipient}q`, 'age1pq1', 'AGE-SECRET-KEY-1', '']) {
+    for (const bad of [
+      recipient.slice(0, -1),
+      `${recipient}q`,
+      'age1pq1',
+      'AGE-SECRET-KEY-1',
+      '',
+    ]) {
       expect(isAgeRecipient(bad)).toBe(false);
     }
   });

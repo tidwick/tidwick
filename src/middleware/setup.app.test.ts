@@ -141,7 +141,9 @@ describe('the setup gate', () => {
     expect(response instanceof Response && response.status).toBe(CATALOG.missing_binding.status);
     const page = await (response as Response).text();
     expect(page).toBe(
-      await (await errorPage(refusalContext('/error'), 'missing_binding', 'BACKUP_RECIPIENT')).text(),
+      await (
+        await errorPage(refusalContext('/error'), 'missing_binding', 'BACKUP_RECIPIENT')
+      ).text(),
     );
     expect(page).toContain('missing or malformed: BACKUP_RECIPIENT');
     expect(page).toContain('href="/setup"');

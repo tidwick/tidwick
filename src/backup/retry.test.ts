@@ -131,7 +131,9 @@ describe('Send test alert', () => {
     const before = await headSeq();
     const refused = await sendTestAlert(admin, env.DB, refusing, AT + 200_000);
     expect(refused.sent).toBe(false);
-    expect(refused.error).toMatch(/^The mail binding refused it: Error\. Check that alert_to is a verified destination/);
+    expect(refused.error).toMatch(
+      /^The mail binding refused it: Error\. Check that alert_to is a verified destination/,
+    );
     const coded = await sendTestAlert(
       admin,
       env.DB,
