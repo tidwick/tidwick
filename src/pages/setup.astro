@@ -131,7 +131,7 @@ const CODE = 'rounded bg-muted px-1.5 py-0.5 font-mono text-sm break-all';
       Backups: in the dashboard, R2 &gt; tidwick-backups &gt; Settings &gt; Object lifecycle rules,
       delete after 35 days; or
       <code class={CODE}>
-        npx wrangler r2 bucket lifecycle add tidwick-backups expire-old --expire-days 35
+        npx wrangler r2 bucket lifecycle add tidwick-backups expire-35d "" --expire-days 35
       </code>
       .
     </p>

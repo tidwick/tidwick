@@ -107,3 +107,30 @@ describe('a refused New person form keeps its Firm', () => {
     expect(await posted.text()).toContain(`value="${HOME}" selected`);
   });
 });
+
+describe('the New person form and its Firm', () => {
+  it('defaults to the only firm, so name and email alone create the person', async () => {
+    const admin = await caller([ADMIN]);
+    const page = await text('/admin/people', admin);
+    expect(page).toContain(`value="${HOME}" selected`);
+    const posted = await formPost('/admin/people', 'people.create', admin, {
+      name: 'Only Firm',
+      email: 'only.firm@practice.example',
+      firmId: HOME,
+      newFirm: '',
+    });
+    expect(posted.status).toBe(303);
+  });
+
+  it('with no firm and no new name, the error sits at the Firm field', async () => {
+    const admin = await caller([ADMIN]);
+    const posted = await formPost('/admin/people', 'people.create', admin, {
+      name: 'No Firm',
+      email: 'no.firm@practice.example',
+      firmId: '',
+      newFirm: '',
+    });
+    expect(posted.status).toBe(400);
+    expect(await posted.text()).toMatch(/id="f-firmId[^"]*-err"[^>]*>\s*Choose an existing firm/);
+  });
+});
