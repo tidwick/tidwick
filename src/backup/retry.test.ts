@@ -130,10 +130,10 @@ describe('Send test alert', () => {
     const refusing = { send: () => Promise.reject(new Error('destination address not verified')) };
     const before = await headSeq();
     const refused = await sendTestAlert(admin, env.DB, refusing, AT + 200_000);
-    expect(refused).toEqual({
-      sent: false,
-      error: 'The mail binding refused it: Error',
-    });
+    expect(refused.sent).toBe(false);
+    expect(refused.error).toMatch(
+      /^The mail binding refused it: Error\. Check that alert_to is a verified destination/,
+    );
     expect(await eventsAfter(before)).toHaveLength(1);
     expect(await lastTestAlert(env.DB)).toMatchObject({ at: AT + 200_000, sent: false });
 

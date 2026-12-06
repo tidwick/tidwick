@@ -46,8 +46,11 @@ describe('the error boundary', () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const missing = await answer('/week/[...start]', new AppError('missing_binding', 'NOTE_KEK'));
     expect(missing.status).toBe(500);
-    expect(await missing.text()).toContain(CATALOG.missing_binding.message);
+    expect(await missing.text()).toContain(`${CATALOG.missing_binding.message}: NOTE_KEK`);
     expect(log.mock.calls).toEqual([['tidwick: request failed:', 'missing_binding: NOTE_KEK']]);
+    log.mockClear();
+    const stray = await answer('/healthz', new AppError('missing_binding', 'not-a-binding-value'));
+    expect(await stray.text()).not.toContain('not-a-binding-value');
     log.mockClear();
     const refused = await answer(RPC_PATTERN, new AppError('forbidden', 'no route table row'));
     expect(refused.status).toBe(403);

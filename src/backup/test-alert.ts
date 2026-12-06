@@ -22,6 +22,9 @@ export interface TestAlert {
   error: string | null;
 }
 
+const NEXT_STEP =
+  'Check that alert_to is a verified destination address in this account (Email Routing, Destination addresses) and that MAIL_FROM is on a domain this account sends from.';
+
 async function deliver(db: D1Database, mailer: Mailer | null, now: number): Promise<TestAlert> {
   const to = await alertTo(db);
   if (to === null) return { sent: false, error: 'No alert address is saved, so nothing was sent.' };
@@ -36,7 +39,7 @@ async function deliver(db: D1Database, mailer: Mailer | null, now: number): Prom
     });
     return { sent: true, error: null };
   } catch (error) {
-    return { sent: false, error: `The mail binding refused it: ${errorText(error)}` };
+    return { sent: false, error: `The mail binding refused it: ${errorText(error)}. ${NEXT_STEP}` };
   }
 }
 

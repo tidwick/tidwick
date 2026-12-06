@@ -38,17 +38,23 @@ const FIXED = [
   /\b(?:audit_append_only|audit_link|day_cap)\b/,
 ];
 
+/** The binding a `missing_binding` names, when it is one `env.ts` parses; any other detail is never shown. */
+export function bindingName(code: unknown, detail: unknown): string | undefined {
+  const named =
+    code === 'missing_binding' &&
+    typeof detail === 'string' &&
+    (BINDING_NAMES.has(detail) || SSO_SECRET.test(detail));
+  return named ? detail : undefined;
+}
+
 /** The loggable text of `error`, built only from names and fixed vocabulary. */
 export function errorText(error: unknown): string {
   if (!(error instanceof Error)) return 'a thrown non-Error value';
   const name = NAME.test(error.name) ? error.name : 'Error';
   const { code, detail } = error as { code?: unknown; detail?: unknown };
   if (name === 'AppError' && typeof code === 'string' && NAME.test(code)) {
-    const named =
-      code === 'missing_binding' &&
-      typeof detail === 'string' &&
-      (BINDING_NAMES.has(detail) || SSO_SECRET.test(detail));
-    return named ? `${code}: ${detail}` : code;
+    const named = bindingName(code, detail);
+    return named === undefined ? code : `${code}: ${named}`;
   }
   const known = FIXED.map((pattern) => pattern.exec(error.message)?.[0]).filter(
     (part) => part !== undefined,

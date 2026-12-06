@@ -133,18 +133,20 @@ describe('the setup gate', () => {
     expect([down.code, down.detail]).toEqual(['missing_binding', 'BACKUP_RECIPIENT']);
   });
 
-  it('SEC-47 the old error is unchanged: same status, page and log line', async () => {
+  it('SEC-47 the old error keeps its status and log line, and its page now names the binding', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const gate = setup(next, source({ DB: failingDb }));
     const c = context();
     const response = await errors(c, async () => (await gate(c, next)) as Response);
     expect(response instanceof Response && response.status).toBe(CATALOG.missing_binding.status);
-    expect(await (response as Response).text()).toBe(
-      await (await errorPage(refusalContext('/error'), 'missing_binding')).text(),
+    const page = await (response as Response).text();
+    expect(page).toBe(
+      await (
+        await errorPage(refusalContext('/error'), 'missing_binding', 'BACKUP_RECIPIENT')
+      ).text(),
     );
-    expect(await (await errorPage(refusalContext('/error'), 'missing_binding')).text()).toContain(
-      'href="/setup"',
-    );
+    expect(page).toContain('missing or malformed: BACKUP_RECIPIENT');
+    expect(page).toContain('href="/setup"');
     expect(log).toHaveBeenCalledWith(
       'tidwick: request failed:',
       'missing_binding: BACKUP_RECIPIENT',

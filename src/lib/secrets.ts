@@ -10,9 +10,9 @@ export function isSessionSecret(value: string): boolean {
   return value.trim().length >= 43;
 }
 
-/** An age X25519 recipient: `age1` and 58 Bech32 characters. */
+/** An age recipient `age-encryption` encrypts to: X25519 (`age1` and 58 Bech32 characters) or, as `age-keygen` 1.4 makes by default, the post-quantum hybrid (`age1pq1` and 1952). */
 export function isAgeRecipient(value: string): boolean {
-  return /^age1[02-9ac-hj-np-z]{58}$/.test(value);
+  return /^age1(?:[02-9ac-hj-np-z]{58}|pq1[02-9ac-hj-np-z]{1952})$/.test(value);
 }
 
 /** A setup token: base64url of at least 32 bytes (43 characters) with no repeated phrase, as `/setup` generates it. */
