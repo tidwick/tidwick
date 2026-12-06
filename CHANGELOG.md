@@ -16,7 +16,7 @@ Notable changes, in the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 - Backups: a nightly encrypted backup with an off-account copy, a restore drill, and a screen that re-wraps note keys.
 - MCP agent surface, off unless the operator sets `MCP=on`: personal tokens, and sign-in for hosted clients (not yet checked against a live one). An agent acts as the person would.
 - Limits the operator sets as deploy variables.
-- Deploy to Cloudflare from the README button (untested on a real account).
+- Deploy to Cloudflare from the README button (untested on a real account); on an account with no database the first deploy creates it, then migrates.
 - Audit log: an append-only, hash-chained record of every change.
 - Note encryption: per-client keys for cell notes.
 - Backup status: the nightly backup's health, and an alert when it fails.

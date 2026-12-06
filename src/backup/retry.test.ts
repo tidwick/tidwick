@@ -130,17 +130,23 @@ describe('Send test alert', () => {
     const refusing = { send: () => Promise.reject(new Error('destination address not verified')) };
     const before = await headSeq();
     const refused = await sendTestAlert(admin, env.DB, refusing, AT + 200_000);
-    expect(refused).toEqual({
-      sent: false,
-      error: 'The mail binding refused it: Error',
-    });
-    expect(await eventsAfter(before)).toHaveLength(1);
-    expect(await lastTestAlert(env.DB)).toMatchObject({ at: AT + 200_000, sent: false });
+    expect(refused.sent).toBe(false);
+    expect(refused.error).toMatch(/^The mail binding refused it: Error\. Check that alert_to is a verified destination/);
+    const coded = await sendTestAlert(
+      admin,
+      env.DB,
+      { send: () => Promise.reject(new Error('E_RECIPIENT_NOT_VERIFIED: ops@example.net')) },
+      AT + 300_000,
+    );
+    expect(coded.error).toContain('refused it: Error E_RECIPIENT_NOT_VERIFIED. Check that');
+    expect(coded.error).not.toContain('ops@example.net');
+    expect(await eventsAfter(before)).toHaveLength(2);
+    expect(await lastTestAlert(env.DB)).toMatchObject({ at: AT + 300_000, sent: false });
 
     // A second send inside the cooldown is refused: no mail, no event.
     const quick = recordingMailer();
     const head = await headSeq();
-    await expect(sendTestAlert(admin, env.DB, quick, AT + 200_001)).rejects.toThrow();
+    await expect(sendTestAlert(admin, env.DB, quick, AT + 300_001)).rejects.toThrow();
     expect(quick.sent).toHaveLength(0);
     expect(await eventsAfter(head)).toHaveLength(0);
 

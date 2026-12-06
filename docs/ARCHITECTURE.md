@@ -98,7 +98,7 @@ A week with no row is a draft. The dashed loops are the audited admin edit. Subm
 
 Recipes carry the order: `deploy-init`, edit `wrangler.jsonc`, `deploy-keys`, `deploy`, `deploy-secrets`, `deploy-check`, `first-admin` (`env` is empty, or `demo` for the demo). What a recipe cannot do:
 
-- A Cloudflare account for the Worker (stated as Workers Paid, because D1's 1,000-query budget per invocation, CPU time and cron need it; whether Free suffices is unverified until the lab walk decides), and a second account for backups, with its own bucket and an R2 token scoped to that one bucket. The lock rule is required: a first-account takeover can otherwise overwrite the off-account copy. Lock for 35 days and expire at the `BACKUP_KEEP_DAYS` default of 40, so the lock always ends first. In the second account (`wrangler login` as it, or its API token), with `<bucket>` the bucket name:
+- A Cloudflare account for the Worker. On a Free account on 2026-12-06, 101 people and 420 entries ran at 10-235 ms CPU per request with no `exceededCpu`; Cloudflare enforced roughly a 1 s CPU cap there against a documented 10 ms, and allowed 1,000 D1 calls per invocation against a documented 50. It runs on Workers Free as measured; Workers Paid is the plan whose documented limits cover it. You also need a second account for backups, with its own bucket and an R2 token scoped to that one bucket. The lock rule is required: a first-account takeover can otherwise overwrite the off-account copy. Lock for 35 days and expire at the `BACKUP_KEEP_DAYS` default of 40, so the lock always ends first. In the second account (`wrangler login` as it, or its API token), with `<bucket>` the bucket name:
   ```sh
   npx wrangler r2 bucket create <bucket>
   npx wrangler r2 bucket lock add <bucket> keep-35d "" --retention-days 35
@@ -119,15 +119,15 @@ Recipes carry the order: `deploy-init`, edit `wrangler.jsonc`, `deploy-keys`, `d
 
 ### With the button
 
-The button clones `main`, so it deploys the last release. It builds on Node from `.node-version` and runs `npm run deploy` (remote migrations by binding `DB`, then `wrangler deploy`); the Worker answers on workers.dev.
+The button clones `main`, so it deploys the last release. It builds on Node from `.node-version` and runs `npm run deploy`: remote migrations by binding `DB`, then `wrangler deploy`; on an account with no database yet it deploys once first, which creates D1 and R2. The Worker answers on workers.dev. From a terminal, deploy with `just deploy`, or `npm run build && npm run deploy`: a `wrangler.jsonc` edit ships only through a build, which a push to the clone triggers.
 
 1. Press the button, accept the names, let the build finish.
 2. Open `/setup`. Until the secrets exist every route fails closed; on an empty database `/setup` lists what is missing, and with any history it shows the same error.
 3. Generate `SESSION_SECRET`, `NOTE_KEK` and the age key on `/setup` (nothing is sent) and keep the kit offline.
 4. Set `SESSION_SECRET`, `NOTE_KEK`, `BACKUP_RECIPIENT` and `SETUP_TOKEN` under Settings, Variables and Secrets (the kit file from `/setup` holds all four, and the age identity). Set `ORIGIN` (the address you opened, such as `https://tidwick.<account>.workers.dev`) and `RP_ID` (its host or a parent of it) in `wrangler.jsonc`; `/setup` keeps the claim closed until they match. Every other page, form and agent route answers only on the host `ORIGIN` names and is a 404 on any other (`/healthz` answers anywhere). Each deploy replaces the plain variables set in the dashboard with those in `wrangler.jsonc`, so every optional setting (`MCP`, `MCP_NOTES`, `MCP_CLIENTS`, `SSO_PROVIDERS`, the policy knobs) is either a line in `wrangler.jsonc` vars or added as a secret, never a dashboard plain variable.
-5. The off-account copy: `BACKUP_COPY` is `s3`, so also set `BACKUP_S3_ENDPOINT`, `BACKUP_S3_BUCKET`, `BACKUP_S3_KEY_ID` and `BACKUP_S3_SECRET` (the button's form leaves them empty), or the nightly backup fails and `/healthz` answers 503. An instance that opts out sets `BACKUP_COPY` to `none` in `wrangler.jsonc` and keeps only the in-account copy.
-6. Reload `/setup`, claim the first admin with the token, enrol a passkey. A lost link: the same form with the same email issues a new one while that admin has no passkey and no linked identity; once either exists it does nothing. A re-issue revokes that admin's sessions, unused recovery codes and other open links, so anyone holding `SETUP_TOKEN` and the admin's email can displace an admin who has not finished enrolling; delete `SETUP_TOKEN` as soon as you have enrolled.
-7. Delete `SETUP_TOKEN`. Add the 35-day expiry to `tidwick-backups`; `/setup` repeats the command.
+5. The off-account copy: `BACKUP_COPY` is `s3`, so also set `BACKUP_S3_ENDPOINT`, `BACKUP_S3_BUCKET`, `BACKUP_S3_KEY_ID` and `BACKUP_S3_SECRET` (the button's form leaves them empty), or the nightly backup fails and `/healthz` answers 503. An instance that opts out sets `BACKUP_COPY` to `none` in `wrangler.jsonc` and keeps only the in-account copy. `/healthz` answers 503 until the first good backup: once the copy is set (or `none`), press "Back up now" on `/admin/settings` and it turns 200 the same day, not after the 03:00 run.
+6. Reload `/setup`, claim the first admin with the token, enrol a passkey. A lost link: the same form with the same email issues a new one while that admin has no passkey and no linked identity; once either exists it does nothing. A re-issue revokes that admin's sessions, unused recovery codes and other open links, so anyone holding `SETUP_TOKEN` and the admin's email can displace an admin who has not finished enrolling; delete `SETUP_TOKEN` as soon as you have enrolled. The claim grants only `admin`: grant yourself `accounting_admin` at `/admin/people` before `/reports`, `/export` or `/approvals`, which are 403 without it.
+7. Delete `SETUP_TOKEN`; `/admin/settings` says "SETUP_TOKEN is not set." once it is gone. Add the 35-day expiry to `tidwick-backups`, in the dashboard (R2, the bucket, Settings, Object lifecycle rules) or with `npx wrangler r2 bucket lifecycle add tidwick-backups expire-35d "" --expire-days 35`, read back with `npx wrangler r2 bucket lifecycle list tidwick-backups`.
 8. Once a custom domain serves `ORIGIN`, change `ORIGIN` and `RP_ID` to it (people enrol again on the new domain) and set `"workers_dev": false` in `wrangler.jsonc`, so the Worker has no second hostname that edge rules on the domain do not cover; `just deploy-check` warns while it is still on.
 9. Update by a documented merge from a release tag: in the clone, `git pull https://github.com/tidwick/tidwick vX.Y.Z && git push`; the build migrates and deploys.
 
@@ -135,12 +135,12 @@ Lab checklist, run by hand each release, on a fresh Cloudflare account that has 
 
 - Press the real button from the README; the build is green and the Worker answers on workers.dev.
 - `/setup` lists the missing values; generate the secrets there, enter them under Settings, Variables and Secrets, and edit `ORIGIN` (the workers.dev address) and `RP_ID` in the cloned repository's `wrangler.jsonc` through GitHub's web editor.
-- Claim the first admin with the token, enrol a passkey on a phone, delete `SETUP_TOKEN`.
+- Claim the first admin with the token, enrol a passkey on a phone, grant yourself `accounting_admin` (step 6), delete `SETUP_TOKEN` and read "SETUP_TOKEN is not set." at `/admin/settings`.
 - Use it for a week: add a client, a project and a person, enter hours, submit, approve, lock.
 - Export the CSV and open it.
 - `/admin/settings` shows the backup status; press "Send test alert" and "Back up now" and read the result.
-- Set the off-account copy values from step 5 (or `BACKUP_COPY` `none`) and add the 35-day expiry rule to `tidwick-backups` in the dashboard (R2, the bucket, Settings, Object lifecycle rules); `/healthz` answers 503 until the copy is configured.
-- `/healthz` is 200 the next day, after the 03:00 backup.
+- Set the off-account copy values from step 5 (or `BACKUP_COPY` `none`) and add the 35-day expiry rule to `tidwick-backups` in the dashboard (step 7 has the terminal form, which this checklist does not use); press "Back up now".
+- `/healthz` is 200 after "Back up now", and again after the 03:00 backup.
 - Rotate `NOTE_KEK` in the dashboard (the old value into `NOTE_KEK_PREVIOUS`), re-wrap on `/admin/settings`, and delete `NOTE_KEK_PREVIOUS` in the dashboard once the date the screen shows has passed, but only if the off-account bucket expires backups within `BACKUP_KEEP_DAYS` (the Worker cannot see that bucket; check its rule with `npx wrangler r2 bucket lifecycle list <bucket>`, and if the expiry is longer, wait that long).
 - The restore walk below is a separate lab; it needs a terminal by design.
 

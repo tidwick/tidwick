@@ -31,7 +31,7 @@ Read the threat model in `docs/adr/0014-agent-surface.md` before turning it on.
 
 The button gives you a running Worker. A firm's instance needs more, and the nightly backup fails until you have:
 
-- A Cloudflare account (plan: ARCHITECTURE §9), and a second one for the off-account backup copy.
+- A Cloudflare account (it runs on Workers Free as measured; Workers Paid is the documented fit: ARCHITECTURE §9), and a second one for the off-account backup copy.
 - A domain on the first account, for passkeys and for alert mail (Email Routing, with the alert address verified).
 - Someone who owns the offline kit (age identity, `NOTE_KEK`, `SESSION_SECRET`). Losing `NOTE_KEK` loses every note.
 - About an hour, and a terminal for the backup bucket and its secrets.

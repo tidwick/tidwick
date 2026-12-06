@@ -1,0 +1,12 @@
+#!/bin/sh
+# The button's deploy command (`npm run deploy`): remote migrations by binding DB, then the Worker. Only
+# `wrangler deploy` creates the database, so on an account that has none yet it deploys once first.
+set -eu
+if ! out=$(wrangler d1 migrations list DB --remote 2>&1); then
+  case $out in
+    *"Couldn't find"*) wrangler deploy ;;
+    *) printf '%s\n' "$out" >&2; exit 1 ;;
+  esac
+fi
+wrangler d1 migrations apply DB --remote
+wrangler deploy

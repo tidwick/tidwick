@@ -302,6 +302,7 @@ guard:
     ./scripts/restore-target.test.sh
     ./scripts/restore-errors.test.sh
     ./scripts/deploy-check.test.sh
+    ./scripts/deploy.test.sh
     ./scripts/deploy-keys.test.sh
     ./scripts/demo-schema-sync.test.sh
     ./scripts/size-guard.sh
