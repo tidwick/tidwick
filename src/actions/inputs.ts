@@ -95,7 +95,7 @@ export function weekCells(fields: Readonly<Record<string, string>>): {
 
 /** The CSV an admin uploads: a real file, not empty, at most the import's size cap. */
 export const csvFileField = z
-  .instanceof(File, { message: 'Choose a CSV file to upload' })
+  .instanceof(File, { error: 'Choose a CSV file to upload' })
   .refine((file) => file.size > 0, 'The file is empty')
   .refine((file) => file.size <= MAX_IMPORT_BYTES, 'The file is over 2 MB; split it by date range');
 
