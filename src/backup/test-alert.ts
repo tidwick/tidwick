@@ -23,7 +23,7 @@ export interface TestAlert {
 }
 
 const NEXT_STEP =
-  'Check that alert_to is a verified destination address in this account (Email Routing, Destination addresses) and that MAIL_FROM is on a domain this account sends from; on Workers Free only verified addresses receive mail.';
+  'Check that alert_to is a verified destination address in this account (Email Routing, Destination addresses) and that MAIL_FROM is on a domain this account sends from.';
 
 async function deliver(db: D1Database, mailer: Mailer | null, now: number): Promise<TestAlert> {
   const to = await alertTo(db);

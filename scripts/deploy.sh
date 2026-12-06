@@ -4,7 +4,7 @@
 set -eu
 if ! out=$(wrangler d1 migrations list DB --remote 2>&1); then
   case $out in
-    *"Couldn't find"*) wrangler deploy ;;
+    *"Couldn't find a D1 DB named"*|*"Couldn't find an auto-provisioned D1 DB"*) wrangler deploy ;;
     *) printf '%s\n' "$out" >&2; exit 1 ;;
   esac
 fi

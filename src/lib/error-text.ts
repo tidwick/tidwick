@@ -34,7 +34,6 @@ export const BINDING_NAMES: ReadonlySet<string> = new Set([
 ]);
 const FIXED = [
   /\bD1_[A-Z_]{1,40}\b/,
-  /\bE_[A-Z_]{2,40}\b/,
   /\b(?:UNIQUE|NOT NULL|CHECK|FOREIGN KEY|PRIMARY KEY) constraint failed\b/,
   /\b(?:audit_append_only|audit_link|day_cap)\b/,
 ];
