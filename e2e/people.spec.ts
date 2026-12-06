@@ -13,6 +13,7 @@ test('an admin edits a person, offboards them after a confirm step, and reinstat
   await page.getByText('Add a person').click();
   await page.getByLabel('Name', { exact: true }).fill('Lifecycle Person');
   await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Firm', { exact: true }).selectOption({ label: 'New firm, named below' });
   await page.getByLabel('New firm name').fill(`Lifecycle Firm ${tag}`);
   await page.getByRole('button', { name: 'Add person' }).click();
   await expect(page.getByRole('heading', { name: 'Lifecycle Person' })).toBeVisible();

@@ -133,4 +133,16 @@ describe('the New person form and its Firm', () => {
     expect(posted.status).toBe(400);
     expect(await posted.text()).toMatch(/id="f-firmId[^"]*-err"[^>]*>\s*Choose an existing firm/);
   });
+
+  it('a new firm name beside a chosen firm is refused at the Firm field', async () => {
+    const admin = await caller([ADMIN]);
+    const posted = await formPost('/admin/people', 'people.create', admin, {
+      name: 'Both Firms',
+      email: 'both.firms@practice.example',
+      firmId: HOME,
+      newFirm: 'Second Firm',
+    });
+    expect(posted.status).toBe(400);
+    expect(await posted.text()).toMatch(/id="f-firmId[^"]*-err"[^>]*>\s*Choose an existing firm/);
+  });
 });

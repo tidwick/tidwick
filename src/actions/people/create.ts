@@ -21,7 +21,7 @@ export default defineAction({
     })
     .refine((v) => (v.firmId === undefined) !== (v.newFirm === undefined), {
       path: ['firmId'],
-      error: 'Choose an existing firm, or leave New firm selected and name it below',
+      error: 'Choose an existing firm, or switch to New firm and name it below',
     }),
   handler: (input, context) =>
     act(async () => {
