@@ -28,7 +28,7 @@ describe('backup status and the actions beside it', () => {
     expect((await backupRuns(env.DB)).length).toBe(runs);
   });
 
-  it('Back up now needs step-up; the test alert does not', async () => {
+  it('Back up now needs step-up; the test alert does not, and a failed one is no save', async () => {
     const stale = await caller([ADMIN], { stepUpAgo: 16 * MINUTE });
     const head = await headSeq();
     const refused = await rpcForm('backup.run', stale);
@@ -36,7 +36,11 @@ describe('backup status and the actions beside it', () => {
     expect(await errorOf(refused)).toBe('step_up_required');
     expect(await eventsAfter(head)).toEqual([]);
     const test = await formPost('/admin/settings', 'alerts.test', stale);
-    expect(test.status).toBe(303);
+    // No alert address is saved, so nothing was sent: the page says why in place and never says Saved.
+    expect(test.status).toBe(200);
+    const body = await test.text();
+    expect(body).toContain('No alert address is saved, so nothing was sent.');
+    expect(body).not.toContain('Saved.');
     expect((await eventsAfter(head)).map((e) => e.action)).toEqual(['alerts.test']);
   });
 

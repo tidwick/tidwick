@@ -33,6 +33,8 @@ const access = await accessByPerson(ctx.db, Date.now());
 const typed = await postedFields(Astro);
 const errors = fieldErrors([created]);
 const shown = (name: string) => (created?.error ? (typed[name] ?? '') : '');
+// One firm needs no choosing; several keep the select on New firm until the admin picks.
+const onlyFirm = firms.length === 1 ? (firms[0]?.id ?? '') : '';
 const found = people.length === 1 ? '1 person' : `${String(people.length)} people`;
 const status =
   term === ''
@@ -87,7 +89,8 @@ const roleNames = (roles: string) =>
           label="Firm"
           field="firmId"
           blank="New firm, named below"
-          value={shown('firmId')}
+          value={created?.error ? shown('firmId') : onlyFirm}
+          errors={errors.firmId ?? []}
           options={firms.map((f) => ({ value: f.id, label: f.name }))}
         />
         <Field

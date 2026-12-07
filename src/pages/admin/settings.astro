@@ -26,13 +26,18 @@ import { fieldErrors, pageContext, postedFields, problemOf, savedAt, succeeded }
 
 const SHOWN = 100;
 const ctx = pageContext(Astro);
+const tested = Astro.getActionResult(actions.alerts.test);
 const posted = [
   Astro.getActionResult(actions.settings.save),
   Astro.getActionResult(actions.keys.rewrap),
-  Astro.getActionResult(actions.alerts.test),
+  tested,
   Astro.getActionResult(actions.backup.run),
 ];
-if (succeeded(posted)) return Astro.redirect(savedAt(Astro.url.pathname), 303);
+// A test that ran but did not send is no save: show why here, where a refused form shows its error.
+const testFailure = tested?.data?.sent === false ? tested.data.error : null;
+if (succeeded(posted) && testFailure === null) {
+  return Astro.redirect(savedAt(Astro.url.pathname), 303);
+}
 const saved = await loadSettings(ctx.db);
 const errors = fieldErrors(posted);
 const refused = posted[0]?.error !== undefined;
@@ -60,7 +65,7 @@ const status = await backupStatus(ctx.db, {
 });
 ---
 
-<Shell title="Settings" problem={problemOf(posted)}>
+<Shell title="Settings" problem={problemOf(posted) ?? testFailure}>
   <Fragment slot="lead">
     How this instance runs for your firm. Saving, re-wrapping keys and backing up now need a passkey
     confirmation, and each change is recorded in the audit log with its value before and after.
