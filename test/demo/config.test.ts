@@ -37,7 +37,7 @@ describe('the demo deploy config', () => {
     expect(demo['triggers']).toEqual({ crons: [DEMO_RESET_CRON] });
   });
 
-  it('has no send-email binding and no account id, and carries its own database id and route', () => {
+  it('has no send-email binding and no account id, and finds its own database by name, with its own route', () => {
     expect(demo).not.toHaveProperty('send_email');
     expect(files['../../wrangler.jsonc']).not.toMatch(/account_id/);
     const d1 = demo['d1_databases'] as Record<string, string>[];
@@ -47,7 +47,7 @@ describe('the demo deploy config', () => {
       database_name: 'tidwick-db',
       migrations_dir: 'migrations',
     });
-    expect(d1[0]?.['database_id']).toBeTruthy();
+    expect(d1[0]).not.toHaveProperty('database_id');
     const routes = demo['routes'] as Record<string, unknown>[];
     expect(routes).toHaveLength(1);
     expect(routes[0]).toMatchObject({ custom_domain: true });

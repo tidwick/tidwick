@@ -12,6 +12,6 @@ Only the latest release gets fixes. A fix lands on `next` and ships in the next 
 
 ## Security design
 
-`docs/ARCHITECTURE.md` describes the trust boundaries and threats (section 3) and the boundaries the gates enforce (section 8). The decisions are in `docs/adr/`: sign-in and sessions (0003), the authorization table and step-up (0004), data and note encryption (0005), the audit log (0006), headers, CSRF and error text (0007), backups (0008) and the agent surface (0014).
+`docs/ARCHITECTURE.md` describes the trust boundaries and threats (section 3) and the boundaries the gates enforce (section 8). No GitHub workflow holds a Cloudflare credential: Workers Builds deploys the demo, with a build token scoped to the project's own Cloudflare account. The decisions are in `docs/adr/`: sign-in and sessions (0003), the authorization table and step-up (0004), data and note encryption (0005), the audit log (0006), headers, CSRF and error text (0007), backups (0008) and the agent surface (0014).
 
 This states the design and names the tests that hold it. It is not an audit, and nothing here promises the code is free of faults.

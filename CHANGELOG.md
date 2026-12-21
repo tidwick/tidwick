@@ -7,7 +7,7 @@ Notable changes, in the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 ### Added
 
 - Week grid: one sheet per person per week, with a note on each cell and keyboard entry.
-- Weeks and approvals: submit a week, return or approve it, lock it, and see every state in the approvals list. An accounting admin can approve an open week for a person who has left, after a fresh step-up, and the audit log marks it.
+- Weeks and approvals: submit a week, which locks it, return or approve it, and see every state in the approvals list. An accounting admin can approve an open week for a person who has left, after a fresh step-up, and the audit log marks it.
 - Reports: hours by person, client, project, task and week, with a chart drawn on the server.
 - CSV: an export of approved entries per client, report downloads, and an import whose preview shows the hours and the date span before anything is written. Cells that start with a formula character are escaped.
 - People: add, assign to projects, offboard and reinstate. Only admins and stewards create clients and projects.

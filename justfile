@@ -217,8 +217,8 @@ deploy-init env="":
     npx --no-install wrangler login
     npx --no-install wrangler d1 create "$db"
     [ -n "$flags" ] || npx --no-install wrangler r2 bucket create tidwick-backups
-    [ -n "$flags" ] || npx --no-install wrangler r2 bucket lifecycle add tidwick-backups expire-old --expire-days 35
-    if [ -n "$flags" ]; then echo "NEXT: put the database_id printed above in wrangler.jsonc env.demo, with the other edits in ARCHITECTURE, Deploy"; else echo "NEXT: the database is found by name; make the other edits in ARCHITECTURE, Deploy"; fi
+    [ -n "$flags" ] || npx --no-install wrangler r2 bucket lifecycle add tidwick-backups expire-35d "" --expire-days 35
+    echo "NEXT: the database is found by name; make the other edits in ARCHITECTURE, Deploy"
 
 # The deploy kit (session secret, note key, backup recipient) goes in `out`; the backup decryption identity goes alone in `identity`,
 # a directory the owner moves to offline storage, so the deploying machine need not keep it.
@@ -239,6 +239,7 @@ deploy-keys out=".wrangler/kit" identity=".wrangler/offline-key":
 deploy-check env="":
     ./scripts/deploy-check.sh {{ env }}
 
+# Workers Builds deploys the demo from `next` (scripts/deploy.sh); `just deploy demo` is the break-glass by hand.
 deploy env="":
     #!/usr/bin/env bash
     set -euo pipefail
