@@ -17,11 +17,18 @@ const problem = result?.error
     ? 'Enter the setup token, your email, your name and your firm.'
     : result.error.message
   : '';
-const { missing, flags, claim } = Astro.locals.setup ?? { missing: [], flags: [], claim: false };
-const ready = missing.length === 0;
+const { missing, flags, tokenMalformed, claim } = Astro.locals.setup ?? {
+  missing: [],
+  flags: [],
+  tokenMalformed: false,
+  claim: false,
+};
+const ready = missing.length === 0 && !tokenMalformed;
 const GENERATED = ['SESSION_SECRET', 'NOTE_KEK', 'BACKUP_RECIPIENT', 'SETUP_TOKEN'] as const;
 const bindings: Record<string, { description: string }> = cloudflare.bindings;
-const rows = GENERATED.filter((name) => missing.includes(name)).map((name) => ({
+const rows = GENERATED.filter(
+  (name) => missing.includes(name) || (tokenMalformed && name === 'SETUP_TOKEN'),
+).map((name) => ({
   name,
   command: /`([^`]+)`/.exec(bindings[name]?.description ?? '')?.[1] ?? '',
 }));
@@ -37,8 +44,9 @@ const CODE = 'rounded bg-muted px-1.5 py-0.5 font-mono text-sm break-all';
       </Heading>
     ) : (
       <Heading text="Set up this instance">
-        These values are not set yet. They are named, never shown; set them in Cloudflare, then
-        reload. SETUP_TOKEN is the one that lets you claim the first admin afterwards.
+        The values named below are missing or malformed. They are named, never shown; set them in
+        Cloudflare, then reload. SETUP_TOKEN is the one that lets you claim the first admin
+        afterwards.
       </Heading>
     )}
     <ul class="grid gap-1 list-disc pl-5">

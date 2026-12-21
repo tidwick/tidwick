@@ -61,7 +61,7 @@ const env = currentEnv();
 const status = await backupStatus(ctx.db, {
   copy: currentCopy(),
   mailOn: env.EMAIL !== null,
-  setupTokenSet: env.SETUP_TOKEN !== null,
+  setupToken: env.SETUP_TOKEN_STATE,
 });
 ---
 

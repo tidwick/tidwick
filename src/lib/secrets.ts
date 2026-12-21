@@ -15,6 +15,10 @@ export function isAgeRecipient(value: string): boolean {
   return /^age1(?:[02-9ac-hj-np-z]{58}|pq1[02-9ac-hj-np-z]{1952})$/.test(value);
 }
 
+/** What `isSetupToken` accepts, in the words `/setup` and `/admin/settings` show when it refuses one. */
+export const SETUP_TOKEN_FORM =
+  '43 or more random characters from A-Z, a-z, 0-9, - and _ (32 random bytes as base64url, with no padding)';
+
 /** A setup token: base64url of at least 32 bytes (43 characters) with no repeated phrase, as `/setup` generates it. */
 export function isSetupToken(value: string): boolean {
   const text = value.trim();

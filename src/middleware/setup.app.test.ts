@@ -6,6 +6,7 @@ import { loadSeed } from '../../test/seed/load';
 import { secrets } from '../../test/helpers/probe-secrets';
 import { currentEnv } from '../lib/env';
 import { AppError, CATALOG } from '../lib/errors';
+import { SETUP_TOKEN_FORM } from '../lib/secrets';
 import { refusalContext } from '../../test/helpers/refusal-context';
 import { errorPage } from './error-responses';
 import { errors } from './errors';
@@ -97,6 +98,25 @@ describe('the setup gate', () => {
     const gate = setup(next, source({ ...ready, SETUP_TOKEN: undefined }));
     expect(await gate(c, next)).toBe(reached);
     expect(c.locals.setup).toMatchObject({ missing: ['SETUP_TOKEN'], claim: false });
+  });
+
+  it('SEC-48 a malformed SETUP_TOKEN is reported as malformed with the form it needs, never as missing or by value, and the claim stays closed', async () => {
+    const wrong = [`${'aB3-_xYz01234567'.repeat(3)}+/=`, 'too-short-token', 'z'.repeat(60)];
+    for (const base of [ready, {}]) {
+      for (const value of wrong) {
+        const shown = await report({ ...base, SETUP_TOKEN: value });
+        expect([shown.claim, shown.tokenMalformed], value).toEqual([false, true]);
+        expect(shown.missing).not.toContain('SETUP_TOKEN');
+        expect(shown.flags.join()).toContain('SETUP_TOKEN is set but malformed');
+        expect(shown.flags.join()).toContain(SETUP_TOKEN_FORM);
+        expect(JSON.stringify(shown)).not.toContain(value);
+      }
+      const unset = await report({ ...base, SETUP_TOKEN: ' ' });
+      expect([unset.claim, unset.tokenMalformed]).toEqual([false, false]);
+      expect(unset.missing).toContain('SETUP_TOKEN');
+      expect(unset.flags.join()).not.toContain('malformed');
+    }
+    expect((await report(ready)).tokenMalformed).toBe(false);
   });
 
   it('SEC-48 an RP_ID that is not the ORIGIN host or a parent keeps the claim closed and says why', async () => {

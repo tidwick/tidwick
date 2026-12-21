@@ -26,4 +26,10 @@ describe('the setup page source', () => {
     expect(page).toContain("'SETUP_TOKEN'");
     expect(page).not.toMatch(/\sstyle=/);
   });
+
+  it('SEC-48 a malformed SETUP_TOKEN keeps the page on the set-up heading and offers a new token', () => {
+    expect(page).toContain('const ready = missing.length === 0 && !tokenMalformed;');
+    expect(page).toContain("(tokenMalformed && name === 'SETUP_TOKEN')");
+    expect(page).not.toContain('SETUP_TOKEN}');
+  });
 });

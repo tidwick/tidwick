@@ -100,6 +100,16 @@ export function setupToken(source: Source): string | null {
   return typeof value === 'string' && isSetupToken(value) ? value.trim() : null;
 }
 
+export type SetupTokenState = 'unset' | 'malformed' | 'set';
+
+/** Why `setupToken` is null: nothing was set, or what was set has the wrong form, which an operator cannot tell apart otherwise. */
+export function setupTokenState(source: Source): SetupTokenState {
+  if (setupToken(source) !== null) return 'set';
+  const value = source['SETUP_TOKEN'];
+  const blank = value === undefined || (typeof value === 'string' && value.trim() === '');
+  return blank ? 'unset' : 'malformed';
+}
+
 /**
  * `MCP_CLIENTS`: the https address prefixes, comma separated, of redirect URIs a client may use besides the
  * built-in ones. Each is an https URL with a path that ends in a slash, no query and no fragment, so a prefix can

@@ -12,6 +12,8 @@ import {
   origin,
   providersText,
   setupToken,
+  setupTokenState,
+  type SetupTokenState,
   recipient,
   secret,
   text,
@@ -51,8 +53,9 @@ export interface Env {
   NOTE_KEK: string;
   /** The KEK a rotation retires, set only until `keys.rewrap` has moved every key off it; null when unset. */
   NOTE_KEK_PREVIOUS: string | null;
-  /** The one-time secret that lets `/setup` create the first admin on an empty database; null when unset or under 43 characters, which turns the claim off. */
+  /** The one-time secret that lets `/setup` create the first admin on an empty database; null when unset or malformed (SETUP_TOKEN_STATE says which), which turns the claim off. */
   SETUP_TOKEN: string | null;
+  SETUP_TOKEN_STATE: SetupTokenState;
   /** The operator-policy numbers (lifetimes, caps, page sizes), each its default when its variable is unset. */
   POLICY: Policy;
 }
@@ -93,6 +96,7 @@ function parse(source: Source, gaps?: string[]): Env {
     NOTE_KEK: field(() => secret(source, 'NOTE_KEK', isNoteKek)),
     NOTE_KEK_PREVIOUS: field(() => optionalSecret(source, 'NOTE_KEK_PREVIOUS', isNoteKek)),
     SETUP_TOKEN: setupToken(source),
+    SETUP_TOKEN_STATE: setupTokenState(source),
     POLICY: readPolicy(source, gaps),
   };
 }
@@ -191,7 +195,7 @@ export interface SetupEnv {
   ORIGIN: string;
   MAIL_FROM: string | null;
   copy: CopySettings;
-  SETUP_TOKEN: string | null;
+  SETUP_TOKEN_STATE: SetupTokenState;
 }
 
 /** Null when `readEnv` would pass; otherwise every refused name, so the page can list them all at once. */
@@ -206,7 +210,7 @@ export function setupEnv(source: object = workersEnv): SetupEnv | null {
     ORIGIN: configured(s, 'ORIGIN'),
     MAIL_FROM: s.MAIL === 'off' ? null : configured(s, 'MAIL_FROM') || null,
     copy: copyOf(s),
-    SETUP_TOKEN: setupToken(s),
+    SETUP_TOKEN_STATE: setupTokenState(s),
   };
 }
 

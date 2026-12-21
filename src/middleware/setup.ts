@@ -10,15 +10,20 @@ import { instanceEmpty } from '../db/empty';
 import { s3Target } from '../backup/s3-copy';
 import { fail } from '../lib/errors';
 import { currentEnv, readEnv, setupEnv } from '../lib/env';
+import { SETUP_TOKEN_FORM } from '../lib/secrets';
 import { pageRule } from '../routes';
 
 /** What the page shows: the binding names `readEnv` refuses, and lines about settings that look unfinished. */
 export interface SetupReport {
   readonly missing: readonly string[];
   readonly flags: readonly string[];
+  /** SETUP_TOKEN is set but in the wrong form: a flag says so, and the page offers to generate one. */
+  readonly tokenMalformed: boolean;
   /** The claim form is open: the env parses, the database is empty, SETUP_TOKEN is set and ORIGIN is this address. */
   readonly claim: boolean;
 }
+
+const MALFORMED = `SETUP_TOKEN is set but malformed, so the claim stays closed: it must be ${SETUP_TOKEN_FORM}`;
 
 export function setup(configured: MiddlewareHandler, source?: object): MiddlewareHandler {
   return async (context, next) => {
@@ -34,9 +39,12 @@ export function setup(configured: MiddlewareHandler, source?: object): Middlewar
         flags.push(
           `RP_ID is not this host or a parent of it: set RP_ID=${hostname}; a passkey made under the wrong one never works`,
         );
+      const tokenMalformed = ready.SETUP_TOKEN_STATE === 'malformed';
+      if (tokenMalformed) flags.push(MALFORMED);
       context.locals.setup = {
-        missing: ready.SETUP_TOKEN === null ? ['SETUP_TOKEN'] : [],
+        missing: ready.SETUP_TOKEN_STATE === 'unset' ? ['SETUP_TOKEN'] : [],
         flags,
+        tokenMalformed,
         claim: flags.length === 0 && ready.SETUP_TOKEN !== null,
       };
       const response = await configured(context, next);
@@ -60,8 +68,11 @@ export function setup(configured: MiddlewareHandler, source?: object): Middlewar
     context.locals.cookies = [];
     context.locals.scope = null;
     context.locals.grants = [];
-    const missing = env.SETUP_TOKEN === null ? [...env.missing, 'SETUP_TOKEN'] : env.missing;
-    context.locals.setup = { missing, flags, claim: false };
+    const tokenMalformed = env.SETUP_TOKEN_STATE === 'malformed';
+    if (tokenMalformed) flags.push(MALFORMED);
+    const missing =
+      env.SETUP_TOKEN_STATE === 'unset' ? [...env.missing, 'SETUP_TOKEN'] : env.missing;
+    context.locals.setup = { missing, flags, tokenMalformed, claim: false };
     return next();
   };
 }
