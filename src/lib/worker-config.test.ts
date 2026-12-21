@@ -57,14 +57,15 @@ describe('deployable default', () => {
   const dbs = (c: Record<string, unknown>): Record<string, unknown>[] =>
     (c['d1_databases'] ?? []) as Record<string, unknown>[];
 
-  it('answers on workers.dev, with no database id of ours at the top level, while the demo stays off workers.dev', () => {
+  it('answers on workers.dev, with no database id of ours anywhere, while the demo stays off workers.dev', () => {
     const main = parsed(text);
     expect(main['workers_dev']).toBe(true);
     expect(dbs(main).every((d) => !('database_id' in d))).toBe(true);
     expect(['account_id', 'route', 'routes'].filter((k) => k in main)).toEqual([]);
     const demo = (main['env'] as Record<string, Record<string, unknown>>)['demo'];
     expect(demo?.['workers_dev']).toBe(false);
-    expect(dbs(demo ?? {})[0]?.['database_id']).toBeTruthy();
+    expect(dbs(demo ?? {})).toHaveLength(1);
+    expect(dbs(demo ?? {})[0]).not.toHaveProperty('database_id');
     expect(
       dbs(
         parsed(

@@ -6,7 +6,7 @@ import { openEnrolment } from '../db/enrolments';
 import { lockedOutAdmin } from '../db/rescue';
 import { adminGrants, auditEvents, rowCounts } from '../db/test-support-bootstrap';
 import { withPasskey } from '../../test/helpers/auth';
-import { currentEnv } from '../lib/env';
+import { currentEnv, readEnv } from '../lib/env';
 import { AppError } from '../lib/errors';
 import { claimFirstAdmin, rpIdFits, type SetupDeps } from './setup-claim';
 import { keyedHash } from './tokens';
@@ -39,6 +39,17 @@ describe('the first-admin claim', () => {
   it('SEC-48 with SETUP_TOKEN unset the claim is not_found and writes nothing', async () => {
     const before = await rowCounts(env.DB);
     expect(await code(claimFirstAdmin(deps(null), TOKEN, WHO, NOW))).toBe('not_found');
+    expect(await rowCounts(env.DB)).toEqual(before);
+  });
+
+  it('SEC-48 with SETUP_TOKEN malformed the claim is not_found even for that exact value, and writes nothing', async () => {
+    const malformed = `${TOKEN}+`;
+    const read = readEnv({ ...env, SETUP_TOKEN: malformed });
+    expect(read.SETUP_TOKEN_STATE).toBe('malformed');
+    const before = await rowCounts(env.DB);
+    expect(await code(claimFirstAdmin(deps(read.SETUP_TOKEN), malformed, WHO, NOW))).toBe(
+      'not_found',
+    );
     expect(await rowCounts(env.DB)).toEqual(before);
   });
 

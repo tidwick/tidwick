@@ -1,9 +1,11 @@
 // What the settings page shows about backups and alerts: recent runs, the copy's state, where alerts go, and
-// whether the setup token is still set. It reads the database and the already-parsed settings; no secret value
+// whether the setup token is still set, or malformed. It reads the database and the already-parsed settings; no secret value
 // leaves it, only whether one is set and the names of what is wrong.
 import { recentRuns, type BackupRun } from '../db/backup-runs';
 import { alertTo } from '../db/settings';
 import type { CopySettings } from '../lib/env';
+import type { SetupTokenState } from '../lib/env-fields';
+import { SETUP_TOKEN_FORM } from '../lib/secrets';
 import { s3Target } from './s3-copy';
 import { lastTestAlert, type TestAlert } from './test-alert';
 
@@ -16,7 +18,7 @@ export interface BackupStatus {
   copy: { state: 'off' | 'on' | 'broken'; detail: string };
   alertTo: string | null;
   mailOn: boolean;
-  setupTokenSet: boolean;
+  setupToken: SetupTokenState;
   lastTest: (TestAlert & { at: number }) | null;
 }
 
@@ -34,16 +36,23 @@ export function copyState(copy: CopySettings): BackupStatus['copy'] {
     : { state: 'on', detail: 'Each backup is also copied to the off-account bucket.' };
 }
 
+/** The SETUP_TOKEN line, by state alone, so no value can reach the page. */
+export function setupTokenLine(state: SetupTokenState): string {
+  if (state === 'unset') return 'SETUP_TOKEN is not set.';
+  if (state === 'set') return 'SETUP_TOKEN is set. Delete it once the first admin has enrolled.';
+  return `SETUP_TOKEN is set but malformed, so it is ignored: it must be ${SETUP_TOKEN_FORM}. Delete it once the first admin has enrolled.`;
+}
+
 export async function backupStatus(
   db: D1Database,
-  env: { copy: CopySettings; mailOn: boolean; setupTokenSet: boolean },
+  env: { copy: CopySettings; mailOn: boolean; setupToken: SetupTokenState },
 ): Promise<BackupStatus> {
   return {
     runs: await recentRuns(db, RUNS_SHOWN),
     copy: copyState(env.copy),
     alertTo: await alertTo(db),
     mailOn: env.mailOn,
-    setupTokenSet: env.setupTokenSet,
+    setupToken: env.setupToken,
     lastTest: await lastTestAlert(db),
   };
 }

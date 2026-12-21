@@ -2,6 +2,8 @@
 
 # tidwick
 
+[![CI](https://github.com/tidwick/tidwick/actions/workflows/ci.yml/badge.svg?branch=next)](https://github.com/tidwick/tidwick/actions/workflows/ci.yml?query=branch%3Anext) [![Demo deploy](https://img.shields.io/github/check-runs/tidwick/tidwick/next?nameFilter=Workers%20Builds%3A%20tidwick-demo&label=demo%20deploy)](https://github.com/tidwick/tidwick/commits/next)
+
 A weekly timesheet for a professional-services firm. It runs on Cloudflare Workers, D1 and R2, in the firm's own Cloudflare account. A technical person deploys it; nobody hosts it for you. AGPL-3.0 reference implementation, version 0, tested only by its author.
 
 **Try it: [demo.tidwick.dev/demo](https://demo.tidwick.dev/demo).** Pick one of four invented people; there is no sign-up and no passkey. Start as a member: enter a week and submit it. Then be the accounting admin and approve it. The data is reset every night.
@@ -9,7 +11,7 @@ A weekly timesheet for a professional-services firm. It runs on Cloudflare Worke
 <p align="center"><img src="docs/screenshots/week.png" alt="The week grid: hours per project and task, Monday to Sunday, with a row of recent weeks above it" width="720"></p>
 <p align="center"><img src="docs/screenshots/approvals.png" alt="The approvals list an accounting admin works through" width="440"> <img src="docs/screenshots/week-phone.png" alt="The same week grid at phone width" width="180"></p>
 
-What is in it: the week grid, clients and projects, three roles, submit, approve and lock, an audit log, CSV export and import, passkey sign-in with optional single sign-on (OpenID Connect), notes encrypted per client, and a nightly encrypted backup to a second account.
+What is in it: the week grid, clients and projects, three roles, submit (which locks the week) and approve, an audit log, CSV export and import, passkey sign-in with optional single sign-on (OpenID Connect), notes encrypted per client, and a nightly encrypted backup to a second account.
 
 ## Agents (MCP)
 
@@ -48,5 +50,5 @@ No Cloudflare account is needed: `mise install; eval "$(mise env)"; just install
 
 - Design and deploy: `docs/ARCHITECTURE.md`. Decisions: `docs/adr/`.
 - Security: report a vulnerability privately (`SECURITY.md`). Nothing here claims the software is free of flaws.
-- Contributing: `CONTRIBUTING.md`. `main` is the last release; pull requests go to `next`, which the demo runs.
+- Contributing: `CONTRIBUTING.md`. `main` is the last release; pull requests go to `next`, which is what the demo runs, deployed by Workers Builds.
 - Licence: AGPL-3.0 (`LICENSE`). Independent of every commercial time-tracking product: none of their code, assets or text was consulted.

@@ -88,12 +88,21 @@ function unlistedRuns(yaml: string): string[] {
     'just install',
     'just audit',
     'just e2e',
-    'just deploy demo',
     'just live',
     'just playwright-version',
     'npx --no-install playwright install --with-deps chromium',
   ];
   return runs.some((run) => !allowed.includes(run ?? '')) ? ['runs more than just recipes'] : [];
+}
+
+/** Workers Builds deploys, so no workflow may reach a Cloudflare credential, directly or through an environment. */
+function credentialProblems(yaml: string): string[] {
+  const problems: string[] = [];
+  if (/\b(?:secrets|vars)\b[^}\n]*CLOUDFLARE/i.test(yaml))
+    problems.push('reads a Cloudflare credential; Workers Builds deploys, not a workflow');
+  if (/\benvironment["']?\s*:/.test(yaml))
+    problems.push('names a GitHub environment; no job may hold one');
+  return problems;
 }
 
 describe('dependencies', () => {
@@ -156,9 +165,6 @@ describe('dependencies', () => {
     expect(workflows.length).toBeGreaterThanOrEqual(2);
     for (const [path, yaml] of workflows) expect(pinProblems(yaml), path).toEqual([]);
     expect(unlistedRuns(files['../../.github/workflows/ci.yml'] ?? '')).toEqual([]);
-    expect(files['../../.github/workflows/ci.yml']).toMatch(
-      /^ {2}deploy:\n {4}needs: \[check, smoke\]\n(?: {4}.*\n)*? {4}environment: demo$/m,
-    );
     const mutant = [
       '    steps:',
       '      - uses: actions/checkout@v4',
@@ -173,5 +179,23 @@ describe('dependencies', () => {
       'the checkout leaves its token in .git/config',
     ]);
     expect(unlistedRuns(mutant)).toEqual(['runs more than just recipes']);
+  });
+
+  it('SEC-27 no workflow reads a Cloudflare credential or names a GitHub environment', () => {
+    const workflows = Object.entries(files).filter(([path]) => path.includes('/workflows/'));
+    expect(workflows.length).toBeGreaterThanOrEqual(2);
+    for (const [path, yaml] of workflows) expect(credentialProblems(yaml), path).toEqual([]);
+    const mutant = [
+      '  deploy:',
+      '    environment: demo',
+      '    steps:',
+      '      - run: just install',
+      '        env:',
+      '          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}',
+    ].join('\n');
+    expect(credentialProblems(mutant)).toEqual([
+      'reads a Cloudflare credential; Workers Builds deploys, not a workflow',
+      'names a GitHub environment; no job may hold one',
+    ]);
   });
 });

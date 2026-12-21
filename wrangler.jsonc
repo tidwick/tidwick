@@ -83,7 +83,6 @@
         {
           "binding": "DB",
           "database_name": "tidwick-db",
-          "database_id": "9e8617c3-7f69-463e-b66a-c85670cb8bc9",
           "migrations_dir": "migrations",
         },
       ],

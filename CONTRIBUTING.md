@@ -36,9 +36,9 @@ The deploy recipes (ARCHITECTURE, Deploy) act on a real Cloudflare account. Noth
 
 ## The checks
 
-`just check` is the one gate, and CI runs it after a clean install (`just ci`), then the browser specs at both widths; `just live` checks that both public sites answer after each deploy, and the weekly run also checks advisories (`just audit`). It runs typecheck, lint, the workflow lint (actionlint and zizmor), format check, build, a Worker deploy dry-run, tests, a migration check, a backup restore drill and `just guard`. A failing check prints one `FAIL` line that names the next action. `just fmt` fixes formatting.
+`just check` is the one gate, and CI runs it after a clean install (`just ci`), then the browser specs at both widths; the weekly run checks advisories (`just audit`) and that both public sites answer (`just live`, which also runs on demand). It runs typecheck, lint, the workflow lint (actionlint and zizmor), format check, build, a Worker deploy dry-run, tests, a migration check, a backup restore drill and `just guard`. A failing check prints one `FAIL` line that names the next action. `just fmt` fixes formatting.
 
-There are no migrations before v0.1.0: `migrations/` holds only `0001_init.sql`, edited in place (the demo resets itself on deploy), and `just guard` fails any other file. Migrations freeze at the first release tag: from it on, a file that exists at the newest tag `v*` cannot be modified, renamed or deleted, and a change is a new file. CI clones the full history for this.
+There are no migrations before v0.1.0: `migrations/` holds only `0001_init.sql`, edited in place (the maintainer then runs `just deploy demo`, which resets the demo; Workers Builds and the 04:00 reset keep the old schema), and `just guard` fails any other file. Migrations freeze at the first release tag: from it on, a file that exists at the newest tag `v*` cannot be modified, renamed or deleted, and a change is a new file. CI clones the full history for this.
 
 The boundaries those checks hold, and the tests that hold the rest, are listed in `docs/ARCHITECTURE.md`, Boundaries enforced by gates.
 
@@ -53,11 +53,11 @@ Unit and integration tests are vitest, in `*.test.ts` files under `src/` and `te
 
 ## Branches and pull requests
 
-- Fork, branch from `next`, and open the pull request against `next`. `next` is where work lands, and the demo at demo.tidwick.dev runs it.
+- Fork, branch from `next`, and open the pull request against `next`. `next` is where work lands, and Workers Builds deploys it to the demo at demo.tidwick.dev.
 - One concern per pull request. A small one gets reviewed sooner.
 - `just check` passes before the pull request is opened.
 - The description says what changed and why, and links the issue.
-- CI on a pull request from a fork waits for a maintainer to approve the run, and it has no access to secrets.
+- CI on a pull request from a fork waits for a maintainer to approve the run, and it has no access to secrets. No pull request deploys anything.
 - `main` is the last release. A release moves `main` up to `next` and tags it, and the maintainer cuts it.
 
 ## AI tools

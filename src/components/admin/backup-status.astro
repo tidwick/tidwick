@@ -1,5 +1,5 @@
 ---
-import type { BackupStatus } from '../../backup/status';
+import { setupTokenLine, type BackupStatus } from '../../backup/status';
 import { Alert } from '../ui/alert';
 import PostForm from './post-form.astro';
 // Backups and alerts as they stand: recent runs with their errors, whether the off-account copy is on, where alerts
@@ -30,11 +30,7 @@ const { lastTest } = status;
       {status.copy.detail}
     </dd>
     <dt class="font-medium">Setup token</dt>
-    <dd data-status="setup-token">
-      {status.setupTokenSet
-        ? 'SETUP_TOKEN is set. Delete it once the first admin has enrolled.'
-        : 'SETUP_TOKEN is not set.'}
-    </dd>
+    <dd data-status="setup-token">{setupTokenLine(status.setupToken)}</dd>
     <dt class="font-medium">Last test alert</dt>
     <dd data-status="test-alert">
       {lastTest === null

@@ -1,6 +1,7 @@
 #!/bin/sh
 # The button's deploy command (`npm run deploy`): remote migrations by binding DB, then the Worker. Only
-# `wrangler deploy` creates the database, so on an account that has none yet it deploys once first.
+# `wrangler deploy` creates the database, so on an account that has none yet it deploys once first. Workers Builds runs
+# the same command for the demo with CLOUDFLARE_ENV=demo, which wrangler reads as --env demo in all three calls.
 set -eu
 if ! out=$(wrangler d1 migrations list DB --remote 2>&1); then
   case $out in

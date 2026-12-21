@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Before the first release tag the init migration may be edited, and a deploy applies migrations by name, so a demo
-# that already ran the old 0001_init.sql would keep the old schema. `just deploy demo` runs this first. Usage:
+# that already ran the old 0001_init.sql would keep the old schema. `just deploy demo` runs this first; Workers
+# Builds does not, so after such an edit run that recipe by hand. Usage:
 # scripts/demo-schema-sync.sh <database> <wrangler flags for the demo, without --remote>.
 # It acts only on a database that carries the demo seed's marker (setting 'demo' = 1, which no real instance has).
 # When that database's recorded hash of migrations/0001_init.sql (setting demo_init_sha) is not the shipped file's, it
